@@ -1,0 +1,31 @@
+name: Announce new ISO
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Only post a test message, without a release"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+# Two runs at once could announce the same ISO twice
+concurrency: announce-iso
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Announce
+        run: ./.github/announce-iso.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_ANNOUNCEMENTS_WEBHOOK }}
+          TEST: ${{ inputs.test }}
