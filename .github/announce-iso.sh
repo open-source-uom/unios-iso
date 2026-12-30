@@ -24,9 +24,11 @@ version=${version%-x86_64.iso}
 size=$(jq -r '.size / 1073741824 * 10 | round / 10' <<< "$iso")
 link="$DOWNLOAD_URL/$name"
 
+# post <title> [ping], with "everyone" as the ping it mentions @everyone
 post() {
-    jq -n --arg title "$1" --arg link "$link" --arg size "$size" '{
-        allowed_mentions: {parse: []},
+    jq -n --arg title "$1" --arg ping "${2:-}" --arg link "$link" --arg size "$size" '{
+        content: (if $ping == "everyone" then "@everyone" else "" end),
+        allowed_mentions: {parse: (if $ping == "everyone" then ["everyone"] else [] end)},
         embeds: [{
             title: $title,
             url: $link,
@@ -51,7 +53,7 @@ if grep -qxF "$version" <<< "$releases"; then
 fi
 
 gh release create "$version" --title "UniOS $version" --notes "[Download $name]($link)"
-if ! post "UniOS $version"; then
+if ! post "UniOS $version" everyone; then
     # Next run tries again
     gh release delete "$version" --yes --cleanup-tag
     exit 1
