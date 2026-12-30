@@ -33,7 +33,13 @@ post() {
             title: $title,
             url: $link,
             color: 11432870,
-            description: "A new UniOS ISO is out!\n\n**[Download](\($link))** (\($size) GB)\n[Install guide](https://docs.unios-project.eu/install-guide/)"
+            description: ([
+                "**New release!** A new UniOS ISO is out.",
+                "**[Download](\($link))** (\($size) GB) · [Install guide](https://docs.unios-project.eu/install-guide/)",
+                "",
+                "**Νέα έκδοση!** Κυκλοφόρησε νέο ISO του UniOS.",
+                "**[Λήψη](\($link))** (\($size) GB) · [Οδηγός εγκατάστασης](https://docs.unios-project.eu/el/install-guide/)"
+            ] | join("\n"))
         }]
     }' | curl -fsS -o /dev/null -H "Content-Type: application/json" -d @- "$DISCORD_WEBHOOK"
 }
